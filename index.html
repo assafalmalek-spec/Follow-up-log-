@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سجل الحلقة اليومي</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f4;color:#16231f;font:15px/1.6 "Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif}
+header{background:#0B463C;color:#fff;padding:14px;border-top:6px solid #C89D24}
+h1{margin:0;font-size:22px}
+.set{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;align-items:center}
+main{padding:12px}
+input,select,textarea,button{font:inherit;border:1px solid #cdbf92;border-radius:6px;padding:5px 8px;background:#fff;color:#16231f;max-width:100%}
+button{cursor:pointer;background:#146B5C;border-color:#146B5C;color:#fff}
+button.del{background:#fff;color:#9B1C1C;border-color:#e5b4b4}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.stats{display:flex;gap:8px;margin-bottom:10px}
+.stats div{flex:1;background:#FFF4D6;border-bottom:3px solid #C89D24;border-radius:6px;padding:6px;text-align:center;font-size:13px}
+.stats b{display:block;font-size:22px;color:#0B463C}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;table-layout:fixed;width:100%;background:#fff}
+th,td{border:1px solid #d8ddd5;padding:6px;vertical-align:top;overflow-wrap:anywhere}
+th{color:#fff;background:#146B5C;font-size:13px}
+th.a{background:#0F5C6E}
+td.m{background:#FFFBF0}td.m:nth-child(even){background:#F9F2DF}
+td.a{background:#E8F6F4}td.a:nth-child(even){background:#DAF0EC}
+td input,td select,td textarea{width:100%}
+textarea{resize:vertical;min-height:56px}
+td.n{background:#FFF4D6;text-align:center;color:#7a5d0e;font-weight:bold}
+td.red{background:#FDE2E2;color:#9B1C1C}td.amb{background:#FEEBC8;color:#92400E}td.grn{background:#DCFCE7;color:#166534}
+small{display:block;color:#66756f;direction:ltr;text-align:right}
+.tg{display:none}
+.hide{display:none!important}
+#students{min-width:1500px}
+#refs{min-width:1200px}
+@media(max-width:900px){
+ #refs{min-width:0;display:block}#refs thead{display:none}#refs tbody,#refs tr,#refs td{display:block;width:100%}
+ #refs tr{margin-bottom:12px;border-right:5px solid #C89D24}
+ #refs td::before{content:attr(data-l);font-size:12px;font-weight:bold}
+ #students{min-width:0;background:none}
+ #students,#students tbody,#students tr,#students td{display:block;width:100%}
+ #students thead{display:none}
+ #students tr{background:#fff;border:1px solid #cdd5cc;border-right:5px solid #C89D24;border-radius:8px;margin-bottom:10px;overflow:hidden}
+ #students td{border:0;border-top:1px solid #e3e7e0}
+ #students td::before{content:attr(data-l);display:block;font-size:12px;color:#0B463C;font-weight:bold}
+ #students tr:not(.open) td:not(.top){display:none}
+ #students .tg{display:inline-block;margin-top:5px}
+}
+dialog{width:min(92vw,420px);border:2px solid #C89D24;border-radius:10px}
+dialog label{display:block;margin-bottom:10px}dialog input,dialog select{display:block;width:100%}
+.sheet{margin:0;background:#0B463C;color:#fff;text-align:center;font-size:19px;padding:6px}
+.sheet small{direction:rtl;text-align:center;background:#F3D675;color:#0B463C;font-size:15px;margin:6px -6px -6px;padding:4px}
+#daily{min-width:720px;text-align:center}#daily th:nth-child(1){width:34px}#daily th:nth-child(2){width:130px}#daily th:nth-child(3){width:90px}#daily th:nth-child(4),#daily th:nth-child(5),#daily th:nth-child(7){width:62px}#daily th:nth-child(6){width:95px}#daily th:nth-child(8){width:160px}#daily th:nth-child(9){width:64px}
+#daily td{padding:2px}#daily input,#daily select{width:100%;border:0;background:transparent;padding:5px 2px;text-align:center}
+#daily tbody tr:nth-child(odd){background:#FFFBF0}#daily tbody tr:nth-child(even){background:#E8F6F4}
+#daily select.red{background:#FDE2E2;color:#9B1C1C}#daily select.grn{background:#DCFCE7;color:#166534}
+</style>
+</head>
+<body>
+<header>
+ <h1 id="title"></h1>
+ <div class="set">
+  <label>اسم الحلقة <input id="hname"></label>
+  <label>التاريخ الحالي <input type="date" id="today"></label>
+  <button id="now">اليوم</button>
+ </div>
+</header>
+<main>
+ <section id="day">
+  <h2 class="sheet">سجل المتابعة اليومي<small id="dayname"></small></h2>
+  <div class="wrap"><table id="daily"></table></div>
+  <div class="bar"><button id="addd">إضافة طالب</button>
+   <button id="exp">نسخة احتياطية</button>
+   <button id="imp">استيراد نسخة</button>
+   <input type="file" id="file" accept=".json,application/json" class="hide"></div>
+
+  <div id="bk" class="hide"><textarea id="box" style="width:100%" placeholder="الصق النسخة الاحتياطية هنا"></textarea><div class="bar"><button id="load">استيراد النص</button><button onclick="file.click()">اختيار ملف</button><button id="shut">إغلاق</button></div></div>
+ </section>
+ <section id="s" class="hide">
+  <div class="stats"><div><b id="c1"></b>إجمالي الطلاب</div><div><b id="c2"></b>لهم تاريخ اختبار</div><div><b id="c3"></b>حان أو اقترب موعدهم</div></div>
+  <div class="bar">
+   <input id="q" type="search" placeholder="ابحث باسم الطالب">
+   <select id="f"><option value="all">الكل</option><option value="late">متأخر أو حان موعده</option><option value="week">خلال 7 أيام</option><option value="none">بدون تاريخ آخر اختبار</option></select>
+   <button id="add">إضافة طالب</button>
+   <button id="clear">مسح ملاحظات التسميع</button>
+  </div>
+  <div class="wrap"><table id="students"></table></div>
+ </section>
+ <section id="r" class="hide">
+  <div class="bar"><button id="rst">استعادة الجدول الأصلي</button></div>
+  <div class="wrap"><table id="refs"></table></div>
+ </section>
+</main>
+<dialog id="dlg">
+ <h3 id="tt"></h3><p id="was"></p>
+ <label>تاريخ الاختبار<input type="date" id="td"></label>
+ <label>الجزء الحالي (الاختبار القادم)<select id="tp"></select></label>
+ <label>المدة حتى الاختبار القادم (أيام)<input type="number" inputmode="numeric" id="tdur"></label>
+ <ul id="hist"></ul>
+ <div class="bar"><button id="ok">حفظ</button><button id="cancel">إلغاء</button><button id="undo" class="del">تراجع عن آخر اختبار</button></div>
+</dialog>
+<script>
+const RAW=`1|105|ثلاثة أشهر ونصف|نصف صفحة|ص 7–21: فضل التلاوة وآدابها، التجويد، مراتب التلاوة|الكافرون، النصر، المسد
+2|60|شهران|صفحة|ص 7–21: فضل التلاوة وآدابها، التجويد، مراتب التلاوة|قريش، الماعون، الكوثر
+3+4|105|ثلاثة أشهر ونصف|صفحة|ص 7–44: الاستعاذة والبسملة، النون والميم المشددتين، الإظهار، الإدغام|العصر، الهمزة، الفيل
+5+6|67|شهران وأسبوع|صفحة ونصف|ص 7–53: القلب، الإخفاء (تراكمي 1–6)|القارعة، التكاثر
+7+8|60|شهران|صفحتان|ص 7–62: أحكام الميم الساكنة، أسئلة الوحدة الثانية|الزلزلة، العاديات
+9+10|60|شهران|صفحتان|ص 7–78: الإدغام وأنواعه، لام التعريف، لام لفظ الجلالة|القدر، البينة
+11+12|45|شهر ونصف|صفحتان ونصف|ص 7–91: همزة الوصل، أحكام الراء، أسئلة الوحدة الثالثة (تراكمي 7–12)|التين، العلق
+13+14|45|شهر ونصف|صفحتان ونصف|ص 7–98: أحكام المد، المد الأصلي|الليل، الضحى، الشرح
+15+16|45|شهر ونصف|صفحتان ونصف|ص 7–106: المدود بسبب الهمز، العارض للسكون ومد اللين|البلد، الشمس
+17+18|45|شهر ونصف|صفحتان ونصف|ص 7–119: المد اللازم، فواتح السور، الألفات السبع (تراكمي 13–18)|الفجر
+19+20|45|شهر ونصف|صفحتان ونصف|ص 7–125: مقدمة المخارج، الجوف، الحلق|الأعلى، الغاشية
+21+22|45|شهر ونصف|صفحتان ونصف|ص 7–135: مخارج اللسان، مخارج الشفتين|البروج، الطارق
+23+24|45|شهر ونصف|صفحتان ونصف|ص 7–143: الصفات المتضادة (تراكمي 19–24)|الانشقاق، المطففين
+25+26|37|شهر وأسبوع|ثلاث صفحات ونصف|ص 7–149: الصفات التي لا ضد لها|الانفطار، التكوير
+27+28|37|شهر وأسبوع|ثلاث صفحات ونصف|ص 7–164: التفخيم والترقيق، التقاء الساكنين، الوقف والقطع والسكت|عبس، النازعات
+29+30|37|شهر وأسبوع|ثلاث صفحات ونصف|ص 7–181: تنبيهات حفص، الروم والإشمام، الوقف والابتداء (تراكمي 25–30)|النبأ
+كامل القرآن|14|أسبوعان|مراجعة شاملة|مراجعة كاملة لكتاب مورد الظمآن|اختبار بكامل الجزء`;
+const defRefs=()=>RAW.split('\n').map(l=>{const [name,days,txt,pages,book,amma]=l.split('|');return{name,days:+days,txt,pages,book,amma}});
+// p = رقم سطر المرحلة في الجدول المرجعي
+const LIST=`إبراهيم السيدعلي,3,09-01
+أحمد السيدعلي,2,04-14
+أحمد الصادق,2
+آدم السيدعلي,6,12-03
+أمير بدوي,0
+زيد دروبي,3,09-01
+عبدالمجيد حجار,4,10-13
+عبدالمنعم سميسم,6
+عبدالرحمن السيد,0
+عيسى علوش,7,12-03
+غياث السيدعلي,1
+محمد دروبي,6,12-03
+محمود العبدالله,6
+محمد هاجر,4,10-18
+معتز هاجر,4,10-18
+هاني الصادق,1,12-03
+يزن السيدعلي,0
+يحيى الأحمد,9,12-03`;
+const KEY='faruq-halqa-v1';
+const fresh=()=>({halqa:'حلقة الفاروق',refs:defRefs(),students:LIST.split('\n').map(l=>{const [n,p,d]=l.split(',');return{n,p:+p,d:d?'2026-'+d:'',note:''}})});
+const $=id=>document.getElementById(id);
+let db,canSave=true;
+try{const t=localStorage.getItem(KEY);db=t?JSON.parse(t):fresh()}catch(e){db=fresh();canSave=false;alert('تعذّر قراءة البيانات المحفوظة، لن يُحفظ أي تغيير. افتح الملف في Chrome.')}
+const save=()=>{if(canSave)try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('تعذّر الحفظ، صدّر نسخة احتياطية')}};
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const local=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const slash=d=>d.replace(/-/g,'/');
+function calc(s){
+ const r=db.refs[s.p]||db.refs[0];
+ if(!s.d)return{r,due:'',left:null};
+ const due=new Date(Date.parse(s.d)+(s.dur||r.days)*864e5).toISOString().slice(0,10);
+ return{r,due,left:Math.round((Date.parse(due)-Date.parse($('today').value||local()))/864e5)};
+}
+const HEAD=['م','اسم الطالب','الجزء الحالي','تاريخ آخر اختبار','الاختبار القادم','موعد الاختبار','الأيام المتبقية','الصفحات اليومية','مورد الظمآن','جزء عمّ','التسميع / ملاحظات',''];
+const W=[44,160,110,150,120,120,100,100,240,130,180,130];
+const AUTO=[4,5,6,7,8,9];
+function row(s,i){
+ const td=(c,x,cls)=>`<td class="${cls}" data-l="${HEAD[c]}">${x}</td>`;
+ return `<tr data-i="${i}">`+
+ td(0,db.students.slice(0,i+1).filter(x=>!x.x).length,'n top')+
+ td(1,`<input data-k="n" value="${esc(s.n)}"><button class="tg">التفاصيل</button>`,'m top')+
+ td(2,`<select data-k="p">${db.refs.map((r,j)=>`<option value="${j}" ${j==s.p?'selected':''}>${esc(r.name)}</option>`).join('')}</select>`,'m')+
+ td(3,`<input type="date" data-k="d" value="${esc(s.d)}"><small></small>`,'m')+
+ AUTO.map(c=>td(c,'',c==6?'a top left':'a')).join('')+
+ td(10,`<textarea data-k="note">${esc(s.note)}</textarea>`,'m')+
+ td(11,'<button class="ok">✓ اختبر</button> <button class="ed">تعديل الاختبار</button> <button class="del">حذف</button>','m top')+'</tr>';
+}
+function fill(tr){
+ const s=db.students[tr.dataset.i],{r,due,left}=calc(s),c=tr.children;
+ c[3].querySelector('small').textContent=slash(s.d);
+ const next=r.name.includes('كامل')?r.name:(r.name.includes('+')?'الأجزاء ':'الجزء ')+r.name;
+ [next,due?slash(due):'بانتظار إدخال التاريخ',left===null?'—':left<0?`متأخر ${-left} يوم`:left==0?'اليوم موعده':`${left} يوم`,r.pages,r.book,r.amma].forEach((v,k)=>c[4+k].textContent=v);
+ c[6].className='a top '+(left===null?'':left<=0?'red':left<=7?'amb':'grn');
+}
+function stats(){
+ const L=db.students.filter(s=>!s.x).map(calc);
+ $('c1').textContent=L.length;$('c2').textContent=L.filter(x=>x.due).length;
+ $('c3').textContent=L.filter(x=>x.left!==null&&x.left<=7).length;
+}
+function render(){
+ $('title').textContent='سجل المتابعة — '+db.halqa;
+ const q=$('q').value.trim(),f=$('f').value,open=new Set([...document.querySelectorAll('#students tr.open')].map(t=>t.dataset.i));
+ $('students').innerHTML=`<colgroup>${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${HEAD.map((h,c)=>`<th class="${AUTO.includes(c)?'a':''}">${h}</th>`).join('')}</tr></thead><tbody>`+
+ db.students.map((s,i)=>{const l=calc(s).left;
+  const ok=s.n.includes(q)&&(f=='all'||f=='none'&&!s.d||f=='late'&&l!==null&&l<=0||f=='week'&&l>0&&l<=7);
+  return ok&&!s.x?row(s,i):''}).join('')+'</tbody>';
+ document.querySelectorAll('#students tbody tr').forEach(t=>{fill(t);if(open.has(t.dataset.i))t.classList.add('open')});
+ stats();renderDay();
+}
+const RK=['name','days','txt','pages','book','amma'];
+function renderRefs(){
+ $('refs').innerHTML=`<thead><tr>${['الأجزاء','المدة (أيام)','المدة نصياً','الصفحات اليومية','مورد الظمآن','جزء عمّ'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
+ db.refs.map((r,i)=>`<tr>${RK.map(k=>`<td class="m" data-l="${['الأجزاء','المدة (أيام)','المدة نصياً','الصفحات اليومية','مورد الظمآن','جزء عمّ'][RK.indexOf(k)]}"><textarea data-r="${i}" data-k="${k}">${esc(r[k])}</textarea></td>`).join('')}</tr>`).join('')+'</tbody>';
+}
+function edit(e){
+ const t=e.target,k=t.dataset.k;if(!k)return;
+ if(t.dataset.r!==undefined){db.refs[t.dataset.r][k]=k=='days'?Math.max(0,parseInt(t.value)||0):t.value;save();render();return}
+ const tr=t.closest('tr');db.students[tr.dataset.i][k]=k=='p'?+t.value:t.value;if(k=='p')delete db.students[tr.dataset.i].dur;
+ save();fill(tr);stats();
+}
+document.addEventListener('input',edit);
+document.addEventListener('change',edit);
+function sure(b,fn){
+ if(b.dataset.sure){clearTimeout(b.t);b.textContent=b.dataset.sure;delete b.dataset.sure;fn();return}
+ b.dataset.sure=b.textContent;b.textContent='اضغط للتأكيد';
+ b.t=setTimeout(()=>{b.textContent=b.dataset.sure;delete b.dataset.sure},3000);
+}
+$('students').onclick=e=>{
+ const b=e.target,tr=b.closest('tr');
+ if(b.className=='tg')tr.classList.toggle('open');
+ if(b.className=='ok'||b.className=='ed')openT(+tr.dataset.i,b.className=='ok');
+ if(b.className=='del')sure(b,()=>{db.students.splice(tr.dataset.i,1);document.querySelectorAll('tr.open').forEach(t=>t.classList.remove('open'));save();render()});
+};
+let cur,isNew;
+const label=j=>db.refs[j].name;
+function hint(){$('tdur').placeholder='الافتراضي: '+db.refs[$('tp').value].days+' يوم'}
+function openT(i,fresh){
+ cur=i;isNew=fresh;const s=db.students[i];
+ const p=fresh?Math.min(s.p+1,db.refs.length-1):s.p;
+ $('tt').textContent=(fresh?'تسجيل اختبار: ':'تعديل اختبار: ')+s.n;
+ $('was').textContent=fresh?'الجزء الذي اختبر فيه: '+label(s.p):'';
+ $('td').value=fresh?local():s.d;
+ $('tp').innerHTML=db.refs.map((r,j)=>`<option value="${j}">${esc(r.name)}</option>`).join('');$('tp').value=p;
+ $('tdur').value=fresh?'':s.dur||'';hint();
+ const log=s.log||[];
+ $('hist').innerHTML=log.map(x=>`<li>${esc(x.part)}: ${esc(slash(x.d))}</li>`).reverse().join('');
+ $('undo').classList.toggle('hide',fresh||!log.length);
+ $('dlg').showModal();
+}
+$('tp').onchange=hint;
+$('ok').onclick=()=>{
+ const s=db.students[cur],d=$('td').value;
+ if(isNew&&!d){alert('أدخل تاريخ الاختبار');return}
+ if(isNew)(s.log=s.log||[]).push({d,part:label(s.p),prev:{p:s.p,d:s.d,dur:s.dur||0}});
+ s.d=d;s.p=+$('tp').value;s.dur=Math.max(0,parseInt($('tdur').value)||0);
+ save();$('dlg').close();render();
+};
+$('undo').onclick=e=>sure(e.target,()=>{const s=db.students[cur];Object.assign(s,s.log.pop().prev);save();$('dlg').close();render()});
+$('cancel').onclick=()=>$('dlg').close();
+$('add').onclick=()=>{
+ db.students.push({n:'طالب جديد',p:0,d:'',note:''});save();$('q').value='';$('f').value='all';render();
+ const tr=document.querySelector('#students tbody tr:last-child');tr.classList.add('open');tr.querySelector('input').select();
+};
+$('clear').onclick=e=>sure(e.target,()=>{db.students.forEach(s=>s.note='');save();render()});
+$('rst').onclick=e=>sure(e.target,()=>{db.refs=defRefs();save();renderRefs();render()});
+$('exp').onclick=async()=>{
+ const t=$('box');t.value=JSON.stringify(db);$('bk').classList.remove('hide');t.select();
+ try{await navigator.clipboard.writeText(t.value);alert('نُسخت النسخة الاحتياطية، الصقها في رسالة لنفسك واحفظها')}catch(e){alert('انسخ النص الظاهر واحفظه')}
+};
+$('imp').onclick=()=>{$('box').value='';$('bk').classList.remove('hide');$('box').focus()};
+function load(text){
+ try{
+  const d=JSON.parse(text);
+  if(!Array.isArray(d.students)||!d.refs?.length||!d.students.every(s=>typeof s.n=='string'&&typeof s.d=='string'))throw 0;
+  db=d;migrate();canSave=true;save();$('hname').value=db.halqa;render();renderRefs();$('bk').classList.add('hide');alert('تم استيراد النسخة');
+ }catch(x){alert('النص ليس نسخة احتياطية صالحة')}
+}
+$('load').onclick=()=>load($('box').value);
+$('shut').onclick=()=>$('bk').classList.add('hide');
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)load(await f.text());e.target.value=''};
+$('hname').oninput=e=>{db.halqa=e.target.value;save();$('title').textContent='سجل المتابعة — '+db.halqa};
+let manual=false;
+$('today').onchange=()=>{manual=true;render()};
+const tick=()=>{if(!manual&&$('today').value!==local()){$('today').value=local();render()}};
+setInterval(tick,30000);document.addEventListener('visibilitychange',tick);
+$('now').onclick=()=>{manual=false;$('today').value=local();render()};
+$('q').oninput=$('f').onchange=render;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>['day','s','r'].forEach(id=>$(id).classList.toggle('hide',id!=b.dataset.tab)));
+// ===== سجل اليوم =====
+const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const RATE=['','تفوق','ممتاز','جيد جداً','جيد','إعادة'], KIND=['تسميع','مراجعة','اختبار','إذن','غياب'];
+function migrate(){
+ db.students.forEach(s=>s.id=s.id||Math.random().toString(36).slice(2,10));
+ if(db.days)return;
+ // الاسم|من|إلى|التقييم|النوع|مراجعة واختبار
+ const SEED=`إبراهيم السيدعلي||||1|ثاني 10 في الجزء 6
+أحمد السيدعلي|78|78|2
+أحمد الصادق|75|75|5
+آدم السيدعلي|220|221|4
+أمير بدوي|4.5|4.5|3
+خالد حامدي|7|7|3
+زيد دروبي||||3
+عبدالمجيد حجار|151|151|3
+عبدالمنعم سميسم||||1|الجزء 8 و9: جيد
+عبدالرحمن السيد|5|5|2
+عمر المحمد||||3
+عيسى علوش|276|276|2
+غياث السيدعلي|32|32|5
+محمد دروبي|236|241|2||اختبار 7 و8: ممتاز
+محمود العبدالله||||1
+محمد هاجر|155|155|3
+معتز هاجر|158|158|3
+هاني الصادق|26|26|5
+يزن السيدعلي|5|5|2
+يحيى الأحمد|338|339|3`;
+ const day={},order=[],left=[...db.students];
+ SEED.split('\n').forEach(l=>{
+  const [n,from,to,r,k,t]=l.split('|');
+  let i=left.findIndex(s=>s.n==n),s=i<0?null:left.splice(i,1)[0];
+  if(!s)s={id:Math.random().toString(36).slice(2,10),n,p:0,d:'',note:'',x:true};
+  order.push(s);
+  // عند تعدد التقييمات يؤخذ تقييم الصفحة الأخيرة
+  const e={from:from||'',to:to||'',r:from?+r:0,k:from?0:+(k||r||0),t:t||''};
+  day[s.id]=e;
+ });
+ db.students=order.concat(left);db.days={'2026-12-22':day};
+}
+// الصفحة المستحقة قبل تاريخ معيّن
+function nextOf(e){
+ if(!e.from)return'';
+ const to=+(e.to||e.from);
+ return e.k==0&&e.r>=1&&e.r<=4?String(Number.isInteger(to)?to+1:Math.ceil(to)):String(e.from);
+}
+function due(id,date){
+ for(const d of Object.keys(db.days).filter(d=>d<date).sort().reverse()){const e=db.days[d][id];if(e&&e.from)return nextOf(e)}
+ return'';
+}
+const opt=(list,v)=>list.map((x,i)=>`<option value="${i}" ${i==v?'selected':''}>${x||'—'}</option>`).join('');
+function renderDay(){
+ const d=$('today').value||local();
+ $('dayname').textContent=`${WD[new Date(d+'T12:00').getDay()]}: ${slash(d)}`;
+ const day=db.days[d]||{};
+ $('daily').innerHTML='<thead><tr>'+['ع','اسم الطالب','التسميع','من صفحة','إلى','التقييم','القادمة','مراجعة واختبار',''].map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+
+ db.students.map((s,i)=>{const e=day[s.id]||{},p=due(s.id,d);
+  return `<tr data-id="${s.id}"><td class="n">${i+1}</td><td><input data-s="n" value="${esc(s.n)}"></td><td><select data-e="k">${opt(KIND,e.k||0)}</select></td>`+
+  `<td><input inputmode="decimal" data-e="from" value="${esc(e.from)}" placeholder="${p}"></td><td><input inputmode="decimal" data-e="to" value="${esc(e.to)}"></td>`+
+  `<td><select data-e="r">${opt(RATE,e.r||0)}</select></td><td class="nx"></td><td><input data-e="t" value="${esc(e.t)}"></td><td><button class="del">حذف</button></td></tr>`}).join('')+'</tbody>';
+ document.querySelectorAll('#daily tbody tr').forEach(mark);
+}
+function mark(tr){
+ const d=$('today').value||local(),e=(db.days[d]||{})[tr.dataset.id]||{};
+ tr.querySelector('.nx').textContent=(e.from?nextOf(e):due(tr.dataset.id,d))||'—';
+ tr.querySelector('[data-e=r]').className=e.r==5?'red':e.r?'grn':'';
+}
+function dayEdit(ev){
+ const t=ev.target,tr=t.closest('#daily tr');if(!tr)return;
+ const id=tr.dataset.id,d=$('today').value||local();
+ if(t.dataset.s){db.students.find(s=>s.id==id).n=t.value;save();render();return}
+ const k=t.dataset.e;if(!k)return;
+ const day=db.days[d]=db.days[d]||{},e=day[id]=day[id]||{from:'',to:'',r:0,k:0,t:''};
+ const num=v=>v.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,]/g,'.').replace(/[^\d.]/g,'');
+ e[k]=k=='k'||k=='r'?+t.value:k=='t'?t.value:num(t.value);
+ // عند اختيار التقييم دون كتابة الصفحة تؤخذ الصفحة المستحقة
+ if(k=='r'&&e.r&&e.k==0&&!e.from){e.from=due(id,d);tr.querySelector('[data-e=from]').value=e.from}
+ save();mark(tr);
+}
+document.addEventListener('input',dayEdit);
+document.addEventListener('change',dayEdit);
+$('daily').onclick=ev=>{const b=ev.target;if(b.className=='del')sure(b,()=>{db.students=db.students.filter(s=>s.id!=b.closest('tr').dataset.id);save();render()})};
+$('addd').onclick=()=>{db.students.push({id:Math.random().toString(36).slice(2,10),n:'طالب جديد',p:0,d:'',note:''});save();render()};
+migrate();save();
+$('hname').value=db.halqa;$('today').value=local();render();renderRefs();
+</script>
+</body>
+</html>
